@@ -6,54 +6,91 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
 const BREAKPOINTS = {
+  mobile: 0,
   tablet: 768,
+  largeTablet: 1024,
 };
 
 const featureCards = [
   {
     title: "Dashboard",
     description: "Ringkasan singkat performa bisnis Anda.",
+    icon: "speedometer-outline",
   },
   {
     title: "Calendar",
     description: "Atur jadwal meeting dan to-do secara terstruktur.",
+    icon: "calendar-outline",
   },
   {
     title: "Tasks",
     description: "Lacak progres tugas tim secara real-time.",
+    icon: "checkbox-outline",
   },
   {
     title: "Messages",
     description: "Komunikasi cepat antar anggota tim.",
+    icon: "chatbubble-ellipses-outline",
   },
 ];
 
 export default function HomeScreen() {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+
   const isTablet = width >= BREAKPOINTS.tablet;
+  const isLargeTablet = width >= BREAKPOINTS.largeTablet;
+
+  const orientation = width > height ? "landscape" : "portrait";
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
         contentContainerStyle={[
           styles.container,
-          isTablet ? styles.containerTablet : styles.containerMobile,
+          isLargeTablet
+            ? styles.containerLargeTablet
+            : isTablet
+            ? styles.containerTablet
+            : styles.containerMobile,
         ]}
       >
-        <View style={[styles.hero, isTablet ? styles.heroTablet : styles.heroMobile]}>
-          <Text style={styles.overline}>{isTablet ? "Tablet" : "Mobile"} View</Text>
+        {/* HERO */}
+        <View
+          style={[
+            styles.hero,
+            isLargeTablet
+              ? styles.heroLargeTablet
+              : isTablet
+              ? styles.heroTablet
+              : styles.heroMobile,
+          ]}
+        >
+          <Text style={styles.overline}>
+            {isLargeTablet ? "Large Tablet" : isTablet ? "Tablet" : "Mobile"} –{" "}
+            {orientation}
+          </Text>
+
           <Text style={styles.title}>Dashboard Responsive</Text>
+
           <Text style={styles.subtitle}>
-            Contoh layout yang otomatis menyesuaikan tampilan tablet & ponsel.
+            Contoh layout otomatis untuk mobile, tablet, dan large tablet.
           </Text>
         </View>
 
+        {/* CARD GRID */}
         <View
           style={[
             styles.cardGrid,
-            isTablet ? styles.cardGridTablet : styles.cardGridMobile,
+            orientation === "landscape"
+              ? styles.cardGridLandscape
+              : isLargeTablet
+              ? styles.cardGridLargeTablet
+              : isTablet
+              ? styles.cardGridTablet
+              : styles.cardGridMobile,
           ]}
         >
           {featureCards.map((card) => (
@@ -61,9 +98,21 @@ export default function HomeScreen() {
               key={card.title}
               style={[
                 styles.card,
-                isTablet ? styles.cardTablet : styles.cardMobile,
+                isLargeTablet
+                  ? styles.cardLargeTablet
+                  : isTablet
+                  ? styles.cardTablet
+                  : styles.cardMobile,
               ]}
             >
+              {/* RESPONSIVE ICON */}
+              <Ionicons
+                name={card.icon}
+                size={isLargeTablet ? 48 : isTablet ? 36 : 28}
+                color="#8AB4FF"
+                style={{ marginBottom: 12 }}
+              />
+
               <Text style={styles.cardTitle}>{card.title}</Text>
               <Text style={styles.cardDesc}>{card.description}</Text>
             </View>
@@ -79,6 +128,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#0B1120",
   },
+
   container: {
     flexGrow: 1,
     gap: 24,
@@ -92,6 +142,12 @@ const styles = StyleSheet.create({
     maxWidth: 960,
     alignSelf: "center",
   },
+  containerLargeTablet: {
+    maxWidth: 1200,
+    alignSelf: "center",
+  },
+
+  /* HERO */
   hero: {
     borderRadius: 24,
     padding: 24,
@@ -108,6 +164,13 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 24,
   },
+  heroLargeTablet: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 40,
+  },
+
   overline: {
     color: "#8AB4FF",
     letterSpacing: 1,
@@ -125,6 +188,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginTop: 8,
   },
+
+  /* GRID */
   cardGrid: {
     flexWrap: "wrap",
   },
@@ -137,6 +202,18 @@ const styles = StyleSheet.create({
     gap: 16,
     justifyContent: "space-between",
   },
+  cardGridLargeTablet: {
+    flexDirection: "row",
+    gap: 20,
+    justifyContent: "space-between",
+  },
+  cardGridLandscape: {
+    flexDirection: "row",
+    gap: 16,
+    justifyContent: "space-between",
+  },
+
+  /* CARD */
   card: {
     flexGrow: 1,
     borderRadius: 20,
@@ -148,6 +225,9 @@ const styles = StyleSheet.create({
   },
   cardTablet: {
     width: "48%",
+  },
+  cardLargeTablet: {
+    width: "45%",
   },
   cardTitle: {
     color: "#FFFFFF",
